@@ -99,19 +99,24 @@ def load_and_prepare(demo_file, trash_file):
     df["is_governorate_row"] = df["AreaName"].astype(str).str.contains("Governorate", case=False, na=False)
     return df, town_d
 
-# ---------- UI ----------
-st.title("Lebanon Demographics and Recycling")
-st.markdown("Two charts with meaningful interactivity. Upload CSVs in the sidebar.")
-
 with st.sidebar:
-    st.header("Upload your data")
-    demo_file = st.file_uploader("Demographics.csv", type=["csv"])
-    trash_file = st.file_uploader("Trash.csv", type=["csv"])
-    st.caption("CSV only. Then use the controls under each chart.")
+    st.header("Data source")
+    data_src = st.radio("Choose source", ["Use bundled CSVs", "Upload CSVs"], index=0)
 
-if not demo_file or not trash_file:
-    st.info("Upload both CSV files to continue.")
-    st.stop()
+demo_file = None
+trash_file = None
+
+if data_src == "Upload CSVs":
+    with st.sidebar:
+        demo_file = st.file_uploader("Demographics.csv", type=["csv"])
+        trash_file = st.file_uploader("Trash.csv", type=["csv"])
+    if not demo_file or not trash_file:
+        st.info("Upload both CSV files or switch to 'Use bundled CSVs'.")
+        st.stop()
+else:
+    # use the CSVs that are already in your repo
+    demo_file = "Demographics.csv"
+    trash_file = "Trash.csv"
 
 df, town_col = load_and_prepare(demo_file, trash_file)
 
@@ -281,3 +286,4 @@ else:
             town_subset[[town_col, "Recycling label"]].sort_values("Recycling label", ascending=False),
             use_container_width=True
         )
+
